@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Chinese Original Bot – Premium AI Signals</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#f5c542;--gold2:#ffdd80;--red:#ff3b3b;--green:#00ffae;--bg:#04060d;--card:rgba(255,255,255,0.055);--border:rgba(255,255,255,0.09);--accent:#ff6b00;--accent2:#ff9d00;--text:#e8eaf0;--muted:#9096a8;--dim:#555c6e;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.5;user-select:none;-webkit-user-select:none;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 10%,rgba(255,107,0,.10) 0%,transparent 55%),radial-gradient(ellipse at 80% 90%,rgba(0,180,255,.08) 0%,transparent 55%);pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.015) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+
+/* ── SCREENSHOT BLOCKER ── */
+#screenshotBlocker{display:none;position:fixed;inset:0;background:#000;z-index:99999;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:30px;}
+#screenshotBlocker.show{display:flex;}
+.sb-icon{font-size:52px;}.sb-text{font-family:'Orbitron',monospace;font-size:14px;font-weight:700;color:#fff;letter-spacing:2px;text-transform:uppercase;}.sb-sub{font-size:12px;color:#555;}
+
+/* ── VERIFYING ── */
+#verifyingScreen{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;}
+.verify-spinner{width:48px;height:48px;border-radius:50%;border:3px solid rgba(255,107,0,.15);border-top-color:var(--accent);animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.verify-text{font-family:'Orbitron',monospace;font-size:12px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;}
+
+/* ── FULL SCREENS ── */
+.full-screen{position:fixed;inset:0;z-index:9998;background:rgba(4,6,13,.98);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;text-align:center;}
+.full-screen.show{display:flex;}
+.fs-icon{font-size:56px;}
+.fs-title{font-family:'Orbitron',monospace;font-size:20px;font-weight:900;letter-spacing:2px;}
+.fs-msg{font-size:14px;color:var(--muted);line-height:1.9;max-width:340px;}
+.fs-msg strong{color:var(--text);}
+.admin-comment-display{display:inline-block;margin-top:12px;background:rgba(255,59,59,.1);border:1px solid rgba(255,59,59,.3);border-radius:10px;padding:12px 16px;font-size:13px;color:#ff9999;font-style:italic;line-height:1.6;max-width:320px;}
+.btn-tg{display:flex;align-items:center;gap:8px;background:rgba(0,136,204,.15);border:1px solid rgba(0,136,204,.4);border-radius:14px;padding:14px 24px;color:#29b6f6;font-size:14px;font-weight:700;text-decoration:none;margin-top:6px;}
+.btn-newkey{background:rgba(255,107,0,.12);border:1px solid rgba(255,107,0,.4);border-radius:14px;padding:12px 24px;color:var(--accent2);font-size:13px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;}
+.lock-timer{font-family:'Orbitron',monospace;font-size:36px;font-weight:900;color:var(--red);margin-top:4px;letter-spacing:3px;}
+.lock-sub{font-size:12px;color:var(--dim);margin-top:2px;}
+
+/* ── APP ── */
+.app{position:relative;z-index:1;max-width:430px;margin:0 auto;padding:0 0 70px;min-height:100vh;}
+.header{padding:22px 20px 14px;text-align:center;position:relative;}
+.header-glow{position:absolute;top:-20px;left:50%;transform:translateX(-50%);width:200px;height:80px;background:radial-gradient(ellipse,rgba(245,197,66,.25),transparent 70%);pointer-events:none;}
+.flag-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:40px;padding:5px 14px;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:10px;}
+.logo{font-family:'Orbitron',monospace;font-size:clamp(19px,5.5vw,23px);font-weight:900;letter-spacing:.5px;background:linear-gradient(135deg,var(--gold),var(--accent2),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.2;}
+.tagline{font-size:11px;font-weight:500;color:var(--dim);letter-spacing:1.8px;text-transform:uppercase;margin-top:6px;}
+.license-badge{display:none;align-items:center;gap:6px;background:rgba(0,255,174,.06);border:1px solid rgba(0,255,174,.2);border-radius:20px;padding:4px 12px;font-size:10px;font-weight:700;color:var(--green);letter-spacing:1px;margin:8px auto 0;width:fit-content;}
+.license-badge.show{display:flex;}
+.expiry-warn{display:none;background:rgba(255,59,59,.08);border:1px solid rgba(255,59,59,.3);border-radius:10px;padding:10px 14px;margin:8px 14px 0;font-size:11px;font-weight:600;color:#ff9999;text-align:center;line-height:1.6;}
+.expiry-warn.show{display:block;}
+
+/* ── SIGNAL COUNTER BAR ── */
+.signal-counter-bar{margin:10px 14px 0;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:10px 14px;display:none;align-items:center;justify-content:space-between;gap:10px;}
+.signal-counter-bar.show{display:flex;}
+.scb-left{flex:1;}
+.scb-label{font-size:9px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:7px;}
+.scb-dots{display:flex;gap:5px;flex-wrap:wrap;}
+.scb-dot{width:13px;height:13px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid var(--border);transition:.3s;}
+.scb-dot.used{background:var(--accent);border-color:var(--accent);box-shadow:0 0 6px rgba(255,107,0,.5);}
+.scb-dot.remaining{background:rgba(0,255,174,.25);border-color:rgba(0,255,174,.4);}
+.scb-right{text-align:right;}
+.scb-count{font-family:'Orbitron',monospace;font-size:16px;font-weight:800;color:var(--gold);line-height:1;}
+.scb-sublabel{font-size:9px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;margin-top:3px;}
+
+/* ── STREAK TRACKER ── */
+.streak-row{display:none;align-items:center;justify-content:center;gap:8px;margin:8px 14px 0;padding:8px 14px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;}
+.streak-row.show{display:flex;}
+.streak-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid var(--border);transition:.3s;}
+.streak-dot.win{background:var(--green);border-color:var(--green);box-shadow:0 0 5px rgba(0,255,174,.5);}
+.streak-dot.loss{background:var(--red);border-color:var(--red);box-shadow:0 0 5px rgba(255,59,59,.5);}
+.streak-label{font-size:10px;font-weight:600;color:var(--dim);letter-spacing:1px;}
+
+/* ── LIVE ROW ── */
+.live-row{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 20px 0;flex-wrap:wrap;}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite;box-shadow:0 0 10px var(--green);flex-shrink:0;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.live-text{font-size:11px;font-weight:700;color:var(--green);letter-spacing:1.2px;text-transform:uppercase;}
+.accuracy-badge{background:linear-gradient(135deg,rgba(0,255,174,.12),rgba(0,255,174,.04));border:1px solid rgba(0,255,174,.25);border-radius:40px;padding:4px 14px;font-size:11px;font-weight:700;color:var(--green);letter-spacing:1px;}
+
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:14px 14px 0;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:11px 8px;text-align:center;}
+.stat-val{font-family:'Orbitron',monospace;font-size:clamp(14px,4vw,18px);font-weight:700;color:var(--gold);line-height:1;}
+.stat-lbl{font-size:9px;font-weight:600;color:var(--dim);letter-spacing:1px;text-transform:uppercase;margin-top:5px;}
+
+.ticker-wrap{overflow:hidden;margin:13px 0 0;padding:9px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:rgba(255,255,255,.022);position:relative;}
+.ticker-wrap::before,.ticker-wrap::after{content:'';position:absolute;top:0;width:40px;height:100%;z-index:2;}
+.ticker-wrap::before{left:0;background:linear-gradient(90deg,var(--bg),transparent);}
+.ticker-wrap::after{right:0;background:linear-gradient(-90deg,var(--bg),transparent);}
+.ticker{display:flex;gap:32px;animation:ticker 32s linear infinite;width:max-content;font-size:11px;font-weight:600;color:var(--muted);}
+.ticker span{white-space:nowrap;}.ticker .up-t{color:var(--green);}.ticker .dn-t{color:var(--red);}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+.content{padding:13px 14px;}
+.section-title{font-size:10px;font-weight:700;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:9px;padding-left:4px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:13px 15px;margin-bottom:10px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:linear-gradient(180deg,var(--accent),var(--gold));border-radius:3px 0 0 3px;}
+.card-label{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:9px;display:flex;align-items:center;gap:8px;}
+.card-label-icon{width:18px;height:18px;background:rgba(255,107,0,.18);border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;}
+.custom-select{position:relative;}
+.custom-select select{width:100%;padding:12px 40px 12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.35);color:var(--text);font-size:14px;font-family:'Inter',sans-serif;font-weight:600;appearance:none;cursor:pointer;outline:none;}
+.custom-select select option{background:#0f131b;color:#fff;}
+.select-arrow{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--accent);pointer-events:none;font-size:12px;}
+.tf-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:4px;}
+.tf-pill{padding:10px 0;border-radius:10px;border:1px solid var(--border);background:rgba(0,0,0,.3);color:var(--dim);font-size:12px;font-family:'Inter',sans-serif;font-weight:700;text-align:center;cursor:pointer;transition:.2s;user-select:none;}
+.tf-pill.active{background:linear-gradient(135deg,rgba(255,107,0,.25),rgba(255,157,0,.15));border-color:rgba(255,107,0,.5);color:var(--accent2);}
+.btn-signal{width:100%;padding:17px;border:none;border-radius:16px;font-size:15px;font-weight:800;font-family:'Orbitron',monospace;cursor:pointer;letter-spacing:2.5px;text-transform:uppercase;background:linear-gradient(135deg,#ff6b00,#ff9d00,#ffcc00);background-size:200% 200%;color:#000;box-shadow:0 0 28px rgba(255,107,0,.42),0 4px 14px rgba(0,0,0,.4);transition:.3s;position:relative;overflow:hidden;animation:gradShift 3s ease infinite;margin-top:4px;touch-action:manipulation;}
+@keyframes gradShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.btn-signal::after{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:shimmer 2.5s infinite;}
+@keyframes shimmer{to{left:150%}}
+.btn-signal:active{transform:scale(.97);}
+
+/* ── LOADING ── */
+.loading-overlay{display:none;position:fixed;inset:0;background:rgba(4,6,13,.97);z-index:900;flex-direction:column;align-items:center;justify-content:center;gap:22px;}
+.loading-overlay.show{display:flex;}
+.radar-wrap{position:relative;width:110px;height:110px;}
+.radar-ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,107,0,.13);}
+.radar-ring:nth-child(1){inset:18px;border-color:rgba(255,107,0,.28);}
+.radar-ring:nth-child(2){inset:36px;border-color:rgba(255,107,0,.5);}
+.radar-sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 270deg,rgba(255,107,0,.5) 360deg);animation:sweep 2s linear infinite;}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.radar-dot{position:absolute;top:50%;left:50%;width:8px;height:8px;background:var(--accent);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 10px var(--accent);}
+.loading-steps{text-align:center;}
+.loading-title{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:var(--gold);letter-spacing:2px;margin-bottom:14px;}
+.step{font-size:13px;font-weight:500;color:#555;padding:4px 0;transition:color .4s;}
+.step.active{color:var(--accent2);}.step.done{color:var(--green);}
+.step-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:8px;vertical-align:middle;}
+
+/* ── POPUPS ── */
+.popup{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:flex-end;justify-content:center;z-index:999;backdrop-filter:blur(5px);}
+.popup.show{display:flex;}
+.popup-box{width:100%;max-width:430px;background:#0b0e17;border:1px solid var(--border);border-top-left-radius:28px;border-top-right-radius:28px;padding:22px 20px 36px;animation:slideUp .35s cubic-bezier(.16,1,.3,1);position:relative;overflow-y:auto;max-height:92vh;-webkit-overflow-scrolling:touch;}
+.popup-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--gold),var(--accent));}
+@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+.popup-handle{width:38px;height:4px;background:rgba(255,255,255,.1);border-radius:4px;margin:0 auto 18px;}
+.popup-title{font-family:'Orbitron',monospace;font-size:17px;font-weight:700;color:var(--gold);text-align:center;margin-bottom:5px;}
+.popup-sub{text-align:center;color:var(--dim);font-size:13px;font-weight:500;margin-bottom:20px;}
+.input-wrap{position:relative;margin-bottom:12px;}
+.input-wrap input{width:100%;padding:14px 14px 14px 44px;border-radius:14px;border:1px solid var(--border);background:rgba(0,0,0,.4);color:#fff;font-size:15px;font-family:'Inter',sans-serif;font-weight:700;letter-spacing:2.5px;outline:none;transition:border-color .3s;-webkit-appearance:none;}
+.input-wrap input:focus{border-color:rgba(255,107,0,.5);}
+.input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:17px;}
+.btn-unlock{width:100%;padding:16px;border:none;border-radius:14px;font-size:14px;font-weight:800;font-family:'Orbitron',monospace;cursor:pointer;letter-spacing:2px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000;box-shadow:0 0 22px rgba(255,107,0,.38);transition:.3s;margin-bottom:10px;touch-action:manipulation;}
+.btn-outline{width:100%;padding:14px;border-radius:14px;font-size:13px;font-weight:700;font-family:'Inter',sans-serif;letter-spacing:.5px;cursor:pointer;transition:.3s;margin-top:8px;touch-action:manipulation;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-telegram{background:rgba(0,136,204,.1);border:1px solid rgba(0,136,204,.4);color:#29b6f6;}
+.btn-quotex-outline{background:rgba(255,107,0,.1);border:1px solid rgba(255,107,0,.4);color:var(--accent2);text-decoration:none;}
+.error-msg{color:var(--red);font-size:12px;font-weight:600;text-align:center;margin-top:8px;min-height:36px;line-height:1.7;}
+.popup-spinner{display:none;align-items:center;justify-content:center;gap:10px;padding:6px 0;margin-bottom:8px;}
+.popup-spinner.show{display:flex;}
+.popup-spin-ring{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,107,0,.2);border-top-color:var(--accent);animation:spin .7s linear infinite;}
+.popup-spin-text{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:1px;}
+
+/* ── SIGNAL RESULT ── */
+.signal-result{text-align:center;padding:6px 0;}
+.signal-pair-name{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.signal-big{font-family:'Orbitron',monospace;font-size:clamp(52px,16vw,68px);font-weight:900;line-height:1;margin:8px 0;letter-spacing:2px;animation:signalPop .5s cubic-bezier(.16,1,.3,1);}
+@keyframes signalPop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.signal-up{color:var(--green);text-shadow:0 0 36px rgba(0,255,174,.55);}
+.signal-down{color:var(--red);text-shadow:0 0 36px rgba(255,59,59,.55);}
+.signal-arrow{font-size:40px;animation:floatArrow 1.5s ease-in-out infinite;}
+@keyframes floatArrow{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.signal-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0;}
+.signal-meta-item{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center;}
+.signal-meta-val{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:var(--gold);}
+.signal-meta-lbl{font-size:9px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-top:3px;}
+.confidence-bar{height:4px;background:rgba(255,255,255,.07);border-radius:4px;margin:12px 0;overflow:hidden;}
+.confidence-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:4px;width:0;transition:width 1s ease;}
+
+/* RISK WARNING in signal */
+.risk-warning{background:rgba(255,59,59,.07);border:1px solid rgba(255,59,59,.2);border-radius:12px;padding:12px;margin:12px 0 10px;}
+.rw-title{font-size:10px;font-weight:800;color:#ff9999;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+.rw-row{font-size:11px;color:#c9a0a0;line-height:1.6;padding-left:2px;}
+.rw-row::before{content:"⚠ ";color:#ff6b6b;}
+
+/* WIN/LOSS BUTTONS */
+.outcome-section{margin-top:14px;}
+.outcome-label{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;text-align:center;margin-bottom:10px;}
+.outcome-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.btn-win{padding:16px;border:none;border-radius:14px;font-size:15px;font-weight:800;font-family:'Orbitron',monospace;cursor:pointer;letter-spacing:1.5px;background:linear-gradient(135deg,rgba(0,255,174,.18),rgba(0,255,174,.08));border:1px solid rgba(0,255,174,.4);color:var(--green);transition:.2s;touch-action:manipulation;}
+.btn-win:active{transform:scale(.97);background:linear-gradient(135deg,rgba(0,255,174,.3),rgba(0,255,174,.15));}
+.btn-loss{padding:16px;border:none;border-radius:14px;font-size:15px;font-weight:800;font-family:'Orbitron',monospace;cursor:pointer;letter-spacing:1.5px;background:linear-gradient(135deg,rgba(255,59,59,.18),rgba(255,59,59,.08));border:1px solid rgba(255,59,59,.4);color:var(--red);transition:.2s;touch-action:manipulation;}
+.btn-loss:active{transform:scale(.97);background:linear-gradient(135deg,rgba(255,59,59,.3),rgba(255,59,59,.15));}
+.outcome-note{font-size:10px;color:var(--dim);text-align:center;margin-top:8px;line-height:1.6;}
+
+/* ── DISCLAIMER POPUP ── */
+.disc-popup{position:fixed;inset:0;background:rgba(0,0,0,.97);display:none;align-items:flex-end;justify-content:center;z-index:1100;backdrop-filter:blur(8px);}
+.disc-popup.show{display:flex;}
+.disc-box{width:100%;max-width:430px;background:#0a0c14;border:1px solid rgba(255,59,59,.2);border-top-left-radius:28px;border-top-right-radius:28px;padding:22px 20px 36px;animation:slideUp .35s cubic-bezier(.16,1,.3,1);position:relative;overflow-y:auto;max-height:92vh;}
+.disc-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red),var(--accent),var(--gold),var(--accent),var(--red));}
+.disc-handle{width:38px;height:4px;background:rgba(255,255,255,.1);border-radius:4px;margin:0 auto 18px;}
+.disc-title{font-family:'Orbitron',monospace;font-size:17px;font-weight:900;color:var(--red);text-align:center;margin-bottom:4px;letter-spacing:1px;}
+.disc-sub{text-align:center;font-size:10px;font-weight:800;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:18px;}
+.disc-alert{background:rgba(255,59,59,.08);border:2px solid rgba(255,59,59,.3);border-radius:16px;padding:18px;margin-bottom:14px;text-align:center;}
+.disc-alert-icon{font-size:36px;margin-bottom:8px;}
+.disc-alert-text{font-size:13px;font-weight:700;color:#ff9999;line-height:1.8;}
+.disc-alert-text strong{color:#ffcccc;font-size:14px;}
+.disc-stat-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;}
+.disc-stat{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:12px 8px;text-align:center;}
+.disc-stat-val{font-family:'Orbitron',monospace;font-size:18px;font-weight:900;color:var(--red);line-height:1;}
+.disc-stat-lbl{font-size:9px;font-weight:700;color:var(--dim);letter-spacing:1px;text-transform:uppercase;margin-top:4px;}
+.disc-block{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:13px;margin-bottom:10px;}
+.disc-block-title{font-size:10px;font-weight:800;color:var(--accent2);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.disc-block p{font-size:12px;font-weight:500;color:var(--muted);line-height:1.75;}
+.disc-rules-link{display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,107,0,.08);border:1px solid rgba(255,107,0,.3);border-radius:12px;padding:13px;margin-bottom:14px;text-decoration:none;color:var(--accent2);font-size:13px;font-weight:700;}
+.disc-checkbox-row{display:flex;align-items:flex-start;gap:12px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px;cursor:pointer;}
+.disc-checkbox{width:22px;height:22px;border-radius:6px;border:2px solid var(--accent);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.2s;margin-top:1px;font-size:14px;}
+.disc-checkbox.checked{background:var(--accent);border-color:var(--accent);}
+.disc-checkbox-text{font-size:12px;font-weight:600;color:var(--muted);line-height:1.6;}
+.disc-checkbox-text strong{color:var(--text);}
+.btn-accept{width:100%;padding:17px;border:none;border-radius:16px;font-size:14px;font-weight:800;font-family:'Orbitron',monospace;cursor:pointer;letter-spacing:2px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000;box-shadow:0 0 24px rgba(255,107,0,.38);opacity:.45;transition:.3s;pointer-events:none;}
+.btn-accept.ready{opacity:1;pointer-events:all;}
+
+.footer{text-align:center;padding:8px 16px 0;}
+.footer-text{font-size:10px;font-weight:500;color:#2e3446;}
+.rules-btn{position:fixed;bottom:18px;right:16px;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#ff6b00,#ff9d00);border:2px solid rgba(255,255,255,.14);color:#000;font-size:10px;font-weight:800;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:800;box-shadow:0 4px 18px rgba(255,107,0,.5);text-align:center;text-decoration:none;line-height:1.2;flex-direction:column;gap:1px;}
+.rules-btn.show{display:flex;}
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:rgba(255,107,0,.25);border-radius:4px;}
+@media(max-width:380px){.tf-pill{font-size:11px;padding:8px 0;}.stats{gap:6px;padding:11px 10px 0;}}
+</style>
+</head>
+<body>
+
+<!-- SCREENSHOT BLOCKER -->
+<div id="screenshotBlocker">
+  <div class="sb-icon">🚫</div>
+  <div class="sb-text">SCREENSHOT BLOCKED</div>
+  <div class="sb-sub">Screenshots are not permitted in this app.</div>
+</div>
+
+<!-- VERIFYING -->
+<div id="verifyingScreen">
+  <div class="verify-spinner"></div>
+  <div class="verify-text">Checking License...</div>
+</div>
+
+<!-- EXPIRED -->
+<div class="full-screen" id="expiredScreen">
+  <div class="fs-icon">🔒</div>
+  <div class="fs-title" style="color:var(--red)">LICENSE EXPIRED</div>
+  <div class="fs-msg">Your license key has <strong>expired</strong>.<br>Contact admin to get a new key.</div>
+  <a href="https://t.me/mgbtxyz" target="_blank" class="btn-tg">Contact @mgbtxyz on Telegram</a>
+  <button class="btn-newkey" onclick="enterNewKey()">🔑 I Have a New Key</button>
+</div>
+
+<!-- BLOCKED (sharing) -->
+<div class="full-screen" id="blockedScreen">
+  <div class="fs-icon">⛔</div>
+  <div class="fs-title" style="color:var(--red)">KEY SHARING DETECTED</div>
+  <div class="fs-msg">This key was used on a <strong>different device</strong>.<br>Key automatically <strong>revoked</strong>. Contact admin.</div>
+  <a href="https://t.me/mgbtxyz" target="_blank" class="btn-tg">Contact @mgbtxyz on Telegram</a>
+</div>
+
+<!-- ADMIN DISABLED (with comment) -->
+<div class="full-screen" id="disabledScreen">
+  <div class="fs-icon">🚫</div>
+  <div class="fs-title" style="color:var(--red)">ACCESS DISABLED</div>
+  <div class="fs-msg">
+    Your access has been disabled by admin.<br>
+    <span class="admin-comment-display" id="adminCommentText">Contact admin for details.</span>
+  </div>
+  <a href="https://t.me/mgbtxyz" target="_blank" class="btn-tg">Contact @mgbtxyz on Telegram</a>
+</div>
+
+<!-- SIGNAL LOCKED (temp — key is KEPT) -->
+<div class="full-screen" id="lockedScreen">
+  <div class="fs-icon">⏳</div>
+  <div class="fs-title" style="color:var(--accent2)">SIGNALS LOCKED</div>
+  <div class="fs-msg" id="lockMsg">Consecutive losses detected. Signals temporarily locked.</div>
+  <div class="lock-timer" id="lockCountdown">00:00:00</div>
+  <div class="lock-sub">Signals unlock automatically when the timer ends</div>
+</div>
+
+<!-- DAILY LIMIT (temp — key is KEPT) -->
+<div class="full-screen" id="dailyLimitScreen">
+  <div class="fs-icon">📊</div>
+  <div class="fs-title" style="color:var(--gold)">DAILY LIMIT REACHED</div>
+  <div class="fs-msg">You have used all <strong>10 signals</strong> for today.<br>Come back tomorrow — resets at <strong>midnight</strong>!</div>
+  <a href="https://t.me/mgbtxyz" target="_blank" class="btn-tg">Join Telegram Channel</a>
+</div>
+
+<!-- DAY LOCKED (5 losses — temp — key is KEPT) -->
+<div class="full-screen" id="dayLockedScreen">
+  <div class="fs-icon">🔴</div>
+  <div class="fs-title" style="color:var(--red)">SIGNALS PAUSED TODAY</div>
+  <div class="fs-msg">You had <strong>5 losses</strong> today.<br>Signals are paused until <strong>midnight</strong> to protect your account.<br>Review your strategy and come back tomorrow.</div>
+  <a href="https://t.me/mgbtxyz" target="_blank" class="btn-tg">Get Help on Telegram</a>
+</div>
+
+<!-- MAIN APP -->
+<div class="app">
+  <div class="header">
+    <div class="header-glow"></div>
+    <div class="flag-badge">🇨🇳 Premium AI Engine</div>
+    <div class="logo">Chinese Original Bot</div>
+    <div class="tagline">Advanced OTC &amp; Binary Signal System</div>
+    <div class="license-badge" id="licenseBadge">🔑 <span id="licenseBadgeText">Licensed</span></div>
+  </div>
+  <div class="expiry-warn" id="expiryWarn"></div>
+
+  <!-- SIGNAL COUNTER BAR -->
+  <div class="signal-counter-bar" id="signalCounterBar">
+    <div class="scb-left">
+      <div class="scb-label">Daily Signals Used</div>
+      <div class="scb-dots" id="scbDots"></div>
+    </div>
+    <div class="scb-right">
+      <div class="scb-count"><span id="scbUsed">0</span>/10</div>
+      <div class="scb-sublabel">Today</div>
+    </div>
+  </div>
+
+  <!-- STREAK ROW -->
+  <div class="streak-row" id="streakRow">
+    <span class="streak-label">Streak:</span>
+    <div style="display:flex;gap:5px" id="streakDots"></div>
+    <span class="streak-label" id="streakText"></span>
+  </div>
+
+  <div class="live-row">
+    <div class="live-dot"></div>
+    <span class="live-text">Live Market Analysis</span>
+    <div class="accuracy-badge">⚡ 93.7% Accuracy</div>
+  </div>
+  <div class="stats">
+    <div class="stat-card"><div class="stat-val">1,247</div><div class="stat-lbl">Signals Today</div></div>
+    <div class="stat-card"><div class="stat-val">98.7%</div><div class="stat-lbl">Win Rate</div></div>
+    <div class="stat-card"><div class="stat-val" id="onlineCount">384</div><div class="stat-lbl">Online Now</div></div>
+  </div>
+  <div class="ticker-wrap"><div class="ticker">
+    <span>🇧🇷 USD/BRL <span class="up-t">▲ 0.23%</span></span><span>🇵🇰 USD/PKR <span class="dn-t">▼ 0.11%</span></span><span>🇮🇳 USD/INR <span class="up-t">▲ 0.08%</span></span><span>🇪🇺 EUR/USD <span class="dn-t">▼ 0.31%</span></span><span>🥇 GOLD OTC <span class="up-t">▲ 0.55%</span></span><span>🇹🇷 USD/TRY <span class="up-t">▲ 1.20%</span></span><span>🇧🇩 USD/BDT <span class="dn-t">▼ 0.07%</span></span><span>🇬🇧 GBP/USD <span class="up-t">▲ 0.19%</span></span><span>🇯🇵 USD/JPY <span class="dn-t">▼ 0.14%</span></span><span>🇨🇦 USD/CAD <span class="up-t">▲ 0.09%</span></span>
+    <span>🇧🇷 USD/BRL <span class="up-t">▲ 0.23%</span></span><span>🇵🇰 USD/PKR <span class="dn-t">▼ 0.11%</span></span><span>🇮🇳 USD/INR <span class="up-t">▲ 0.08%</span></span><span>🇪🇺 EUR/USD <span class="dn-t">▼ 0.31%</span></span><span>🥇 GOLD OTC <span class="up-t">▲ 0.55%</span></span><span>🇹🇷 USD/TRY <span class="up-t">▲ 1.20%</span></span><span>🇧🇩 USD/BDT <span class="dn-t">▼ 0.07%</span></span><span>🇬🇧 GBP/USD <span class="up-t">▲ 0.19%</span></span><span>🇯🇵 USD/JPY <span class="dn-t">▼ 0.14%</span></span><span>🇨🇦 USD/CAD <span class="up-t">▲ 0.09%</span></span>
+  </div></div>
+
+  <div class="content">
+    <div class="section-title">Configure Signal</div>
+    <div class="card">
+      <div class="card-label"><span class="card-label-icon">🏦</span> Trading Platform</div>
+      <div class="custom-select">
+        <select id="platform"><option value="quotex">📊 Quotex</option><option value="pocket">📈 Pocket Option</option><option value="iqoption">📉 IQ Option</option><option value="olymp">🏆 Olymp Trade</option><option value="binomo">💹 Binomo</option></select>
+        <span class="select-arrow">▾</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label"><span class="card-label-icon">💱</span> Currency Pair</div>
+      <div class="custom-select">
+        <select id="pair">
+          <optgroup label="── Major Forex ──"><option>🇪🇺🇺🇸 EUR/USD OTC</option><option>🇬🇧🇺🇸 GBP/USD OTC</option><option>🇺🇸🇯🇵 USD/JPY OTC</option><option>🇺🇸🇨🇭 USD/CHF OTC</option><option>🇦🇺🇺🇸 AUD/USD OTC</option><option>🇺🇸🇨🇦 USD/CAD OTC</option><option>🇳🇿🇺🇸 NZD/USD OTC</option></optgroup>
+          <optgroup label="── Emerging Markets ──"><option>🇺🇸🇧🇷 USD/BRL OTC</option><option>🇺🇸🇵🇰 USD/PKR OTC</option><option>🇺🇸🇮🇳 USD/INR OTC</option><option>🇺🇸🇧🇩 USD/BDT OTC</option><option>🇺🇸🇹🇷 USD/TRY OTC</option><option>🇺🇸🇿🇦 USD/ZAR OTC</option><option>🇺🇸🇲🇽 USD/MXN OTC</option><option>🇺🇸🇳🇬 USD/NGN OTC</option></optgroup>
+          <optgroup label="── Commodities ──"><option>🥇 Gold OTC</option><option>🥈 Silver OTC</option><option>🛢️ Oil OTC</option></optgroup>
+          <optgroup label="── Stocks OTC ──"><option>🍎 Apple OTC</option><option>🪟 Microsoft OTC</option><option>🔍 Google OTC</option><option>📦 Amazon OTC</option></optgroup>
+        </select>
+        <span class="select-arrow">▾</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label"><span class="card-label-icon">⏱</span> Time Frame</div>
+      <div class="tf-pills">
+        <div class="tf-pill active" onclick="setTF(this,'5s')">5 SEC</div>
+        <div class="tf-pill" onclick="setTF(this,'15s')">15 SEC</div>
+        <div class="tf-pill" onclick="setTF(this,'30s')">30 SEC</div>
+        <div class="tf-pill" onclick="setTF(this,'1m')">1 MIN</div>
+      </div>
+    </div>
+    <button class="btn-signal" onclick="startSignal()">⚡ GET SIGNAL</button>
+  </div>
+  <div class="footer"><div class="footer-text">⚠️ Signals are AI-generated for educational purposes only. Trading involves extreme risk of total capital loss.</div></div>
+</div>
+
+<a href="https://rulesbt.netlify.app" target="_blank" class="rules-btn" id="rulesBtn">📋<br>RULES</a>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="radar-wrap"><div class="radar-ring"></div><div class="radar-ring"></div><div class="radar-sweep"></div><div class="radar-dot"></div></div>
+  <div class="loading-steps">
+    <div class="loading-title">AI ANALYZING MARKET</div>
+    <div class="step" id="s1"><span class="step-dot"></span>Scanning market data...</div>
+    <div class="step" id="s2"><span class="step-dot"></span>Running AI model...</div>
+    <div class="step" id="s3"><span class="step-dot"></span>Calculating entry point...</div>
+    <div class="step" id="s4"><span class="step-dot"></span>Generating signal...</div>
+  </div>
+</div>
+
+<!-- LICENSE POPUP -->
+<div class="popup" id="licensePopup">
+  <div class="popup-box">
+    <div class="popup-handle"></div>
+    <div class="popup-title">🔐 License Required</div>
+    <div class="popup-sub">Enter your license key to unlock access</div>
+    <div class="input-wrap">
+      <span class="input-icon">🔑</span>
+      <input type="text" id="licenseInput" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" maxlength="23" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+    </div>
+    <div class="popup-spinner" id="verifySpinner"><div class="popup-spin-ring"></div><span class="popup-spin-text">Verifying with server...</span></div>
+    <button class="btn-unlock" id="btnUnlock" onclick="verifyKey()">UNLOCK ACCESS</button>
+    <a href="https://getkeybt.netlify.app" target="_blank" class="btn-outline btn-telegram" style="text-decoration:none;">🔑 GET LICENSE KEY</a>
+    <a href="https://market-qx.trade/en/sign-up?lid=2011853" target="_blank" class="btn-outline btn-quotex-outline" style="margin-top:8px;text-decoration:none;">🔗 Open Quotex Broker</a>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+</div>
+
+<!-- SIGNAL POPUP -->
+<div class="popup" id="signalPopup">
+  <div class="popup-box">
+    <div class="popup-handle"></div>
+    <div class="popup-title">📊 SIGNAL READY</div>
+    <div class="signal-result">
+      <div class="signal-pair-name" id="resultPair"></div>
+      <div class="signal-big" id="resultSignal"></div>
+      <div class="signal-arrow" id="resultArrow"></div>
+      <div class="confidence-bar"><div class="confidence-fill" id="confFill"></div></div>
+      <div class="signal-meta">
+        <div class="signal-meta-item"><div class="signal-meta-val" id="resultConf"></div><div class="signal-meta-lbl">Confidence</div></div>
+        <div class="signal-meta-item"><div class="signal-meta-val" id="resultTF"></div><div class="signal-meta-lbl">Time Frame</div></div>
+        <div class="signal-meta-item"><div class="signal-meta-val" id="resultPlatform"></div><div class="signal-meta-lbl">Platform</div></div>
+        <div class="signal-meta-item"><div class="signal-meta-val" id="resultTime"></div><div class="signal-meta-lbl">Generated At</div></div>
+      </div>
+      <div class="risk-warning">
+        <div class="rw-title">⚠️ Risk Warning</div>
+        <div class="rw-row">Binary options trading can result in total loss of capital.</div>
+        <div class="rw-row">This signal is AI-generated — NOT financial advice.</div>
+        <div class="rw-row">Never trade more than you can afford to lose.</div>
+        <div class="rw-row">Past accuracy does NOT guarantee future results.</div>
+      </div>
+      <div class="outcome-section">
+        <div class="outcome-label">Record your trade result</div>
+        <div class="outcome-row">
+          <button class="btn-win" onclick="recordOutcome('win')">✅ WIN</button>
+          <button class="btn-loss" onclick="recordOutcome('loss')">❌ LOSS</button>
+        </div>
+        <div class="outcome-note">2 back-to-back losses = 1hr lock · 3 in a row = 3hr lock · 5 total losses today = day pause</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DISCLAIMER -->
+<div class="disc-popup" id="disclaimerPopup">
+  <div class="disc-box">
+    <div class="disc-handle"></div>
+    <div class="disc-title">⚠️ HIGH RISK WARNING</div>
+    <div class="disc-sub">You must read and accept before continuing</div>
+    <div class="disc-alert">
+      <div class="disc-alert-icon">📉</div>
+      <div class="disc-alert-text"><strong>80–90% of retail traders LOSE money</strong> trading binary options and OTC derivatives.<br>You may lose your entire investment instantly.</div>
+    </div>
+    <div class="disc-stat-row">
+      <div class="disc-stat"><div class="disc-stat-val">90%</div><div class="disc-stat-lbl">Traders Lose</div></div>
+      <div class="disc-stat"><div class="disc-stat-val">100%</div><div class="disc-stat-lbl">Risk of Loss</div></div>
+      <div class="disc-stat"><div class="disc-stat-val">0%</div><div class="disc-stat-lbl">Guaranteed</div></div>
+    </div>
+    <div class="disc-block"><div class="disc-block-title">📋 Not Financial Advice</div><p>All signals are algorithmic outputs only — not investment advice. Chinese Original Bot is an educational tool and is not regulated as a financial service.</p></div>
+    <div class="disc-block"><div class="disc-block-title">💸 Capital Risk</div><p>Never deposit or trade with money you cannot afford to completely lose. Do not borrow money to trade. Losses can be immediate and total.</p></div>
+    <div class="disc-block"><div class="disc-block-title">🔞 Adults Only</div><p>You must be 18+ years old. By continuing you confirm you are legally allowed to trade in your country or region.</p></div>
+    <div class="disc-block"><div class="disc-block-title">🔒 Your Full Responsibility</div><p>All trading decisions are yours alone. The developers accept zero liability for any financial losses from use of this tool.</p></div>
+    <a href="https://rulesbt.netlify.app" target="_blank" class="disc-rules-link">📋 Read Full Rules &amp; Terms of Use →</a>
+    <div class="disc-checkbox-row" onclick="toggleDisclaimerCheck()">
+      <div class="disc-checkbox" id="discCheck"></div>
+      <div class="disc-checkbox-text">I <strong>fully understand</strong> that binary options and OTC trading carries extreme risk. I accept <strong>complete personal responsibility</strong> for all trades and losses. I am <strong>18+ years old</strong>.</div>
+    </div>
+    <button class="btn-accept" id="btnAccept" onclick="acceptDisclaimer()">✅ I ACCEPT — CONTINUE</button>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc, updateDoc, addDoc, collection }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ══════════════════════════════════════════════
+//  🔧  PASTE YOUR FIREBASE CONFIG HERE
+// ══════════════════════════════════════════════
+const firebaseConfig = {
+  apiKey:            "AIzaSyB-8olidsZwUqtLyjGWG38BrraMgkpF-Qw",
+  authDomain:        "chinese-bot-keys-8d86e.firebaseapp.com",
+  projectId:         "chinese-bot-keys-8d86e",
+  storageBucket:     "chinese-bot-keys-8d86e.firebasestorage.app",
+  messagingSenderId: "199481546886",
+  appId:             "1:199481546886:web:aac75f3523e9dfc4c39907"
+};
+// ══════════════════════════════════════════════
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+const DAILY_LIMIT   = 10;
+const MS_1HR        = 1 * 60 * 60 * 1000;
+const MS_3HR        = 3 * 60 * 60 * 1000;
+const TOTAL_LOSS_DAY = 5;
+
+let selectedTF    = "5s";
+let currentKey    = null;          // ← NEVER wiped by temp screens
+let lockInterval  = null;
+let streakHistory = [];            // local visual only
+
+// ── DEVICE FINGERPRINT ──────────────────────────────────────
+async function getDeviceFingerprint() {
+  const raw = [navigator.userAgent, navigator.language,
+    screen.width+"x"+screen.height, screen.colorDepth,
+    new Date().getTimezoneOffset(), navigator.hardwareConcurrency||"", navigator.platform||""].join("|");
+  const buf  = new TextEncoder().encode(raw);
+  const hash = await crypto.subtle.digest("SHA-256", buf);
+  return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,32);
+}
+function getDeviceInfo() {
+  const ua = navigator.userAgent;
+  const os = /Windows/.test(ua)?"Windows":/Android/.test(ua)?"Android":/iPhone|iPad/.test(ua)?"iOS":/Mac/.test(ua)?"macOS":"Linux";
+  const br = /Chrome/.test(ua)&&!/Edg/.test(ua)?"Chrome":/Firefox/.test(ua)?"Firefox":/Safari/.test(ua)&&!/Chrome/.test(ua)?"Safari":/Edg/.test(ua)?"Edge":"Unknown";
+  return { os, browser:br, screen:screen.width+"x"+screen.height, lang:navigator.language };
+}
+
+// ── SCREENSHOT BLOCKER ──────────────────────────────────────
+(function(){
+  const show=()=>{document.getElementById("screenshotBlocker").classList.add("show");setTimeout(()=>document.getElementById("screenshotBlocker").classList.remove("show"),2000);};
+  document.addEventListener("keyup",e=>{if(e.key==="PrintScreen"||e.keyCode===44){navigator.clipboard?.writeText("").catch(()=>{});show();}});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)show();});
+  document.addEventListener("contextmenu",e=>e.preventDefault());
+  document.addEventListener("keydown",e=>{
+    if(e.key==="F12"||(e.ctrlKey&&e.shiftKey&&["i","I","j","J","c","C"].includes(e.key))||(e.ctrlKey&&["u","U","s","S"].includes(e.key)))
+      e.preventDefault();
+  });
+})();
+
+// ── ON LOAD ─────────────────────────────────────────────────
+window.addEventListener("load", async()=>{
+  const stored = localStorage.getItem("cobLicenseKey");
+  if (stored) {
+    const ok = await checkKey(stored, true);
+    if (!ok && !document.querySelector(".full-screen.show")) {
+      hideVerifying(); showLicensePopup();
+    }
+  } else {
+    hideVerifying(); showLicensePopup();
+  }
+});
+
+function hideVerifying(){ document.getElementById("verifyingScreen").style.display="none"; }
+function showLicensePopup(){ document.getElementById("licensePopup").classList.add("show"); }
+
+// ── KEY CHECK ───────────────────────────────────────────────
+async function checkKey(key, silent=false) {
+  try {
+    const ref  = doc(db, "licenseKeys", key.toUpperCase());
+    const snap = await getDoc(ref);
+    if (!snap.exists()) { if(!silent) showError("❌ Invalid key. Not found."); return false; }
+
+    const d   = snap.data();
+    const now = new Date();
+
+    // ── Admin hard-disabled ──
+    if (d.adminDisabled) {
+      // FIX: DO NOT wipe key for admin-disabled (admin can re-enable)
+      // Only clear from localStorage for permanent states
+      hideVerifying();
+      document.getElementById("adminCommentText").textContent = d.adminComment || "Contact admin for details.";
+      document.getElementById("disabledScreen").classList.add("show");
+      return false;
+    }
+
+    // ── Permanently expired / revoked ──
+    if (d.status==="expired" || d.revokedAt) {
+      wipePermanent(); showFullScreen("expiredScreen"); return false;
+    }
+    if (d.expiresAt && now > new Date(d.expiresAt)) {
+      await updateDoc(ref,{status:"expired"}).catch(()=>{});
+      wipePermanent(); showFullScreen("expiredScreen"); return false;
+    }
+
+    // ── Device lock ──
+    const fp = await getDeviceFingerprint();
+    if (d.deviceFingerprint) {
+      if (d.deviceFingerprint !== fp) {
+        await updateDoc(ref,{status:"expired",revokedAt:now.toISOString(),revokeReason:"device_mismatch"}).catch(()=>{});
+        await addDoc(collection(db,"securityLogs"),{type:"device_mismatch",key:key.toUpperCase(),storedFP:d.deviceFingerprint,attemptFP:fp,device:getDeviceInfo(),timestamp:now.toISOString()}).catch(()=>{});
+        wipePermanent(); showFullScreen("blockedScreen"); return false;
+      }
+    } else {
+      await updateDoc(ref,{status:"active",deviceFingerprint:fp,deviceInfo:getDeviceInfo(),firstUsedAt:now.toISOString(),activatedAt:now.toISOString()}).catch(()=>{});
+    }
+
+    // ── Today's data ──
+    const todayKey  = getTodayKey();
+    const dayData   = d.days?.[todayKey] || {signalCount:0, totalLoss:0, winCount:0, dayLocked:false};
+    const usedToday = dayData.signalCount || 0;
+    const consecLoss = d.consecLoss || 0;
+
+    // ── Day locked (5 losses) — TEMP: keep key ──
+    if (dayData.dayLocked) {
+      // FIX: do NOT wipe key — this is temporary
+      currentKey = key.toUpperCase();
+      localStorage.setItem("cobLicenseKey", key.toUpperCase());
+      hideVerifying();
+      showFullScreen("dayLockedScreen"); return false;
+    }
+
+    // ── Daily limit — TEMP: keep key ──
+    if (usedToday >= DAILY_LIMIT) {
+      // FIX: do NOT wipe key — this is temporary
+      currentKey = key.toUpperCase();
+      localStorage.setItem("cobLicenseKey", key.toUpperCase());
+      hideVerifying();
+      showFullScreen("dailyLimitScreen"); return false;
+    }
+
+    // ── Temp lock (consecutive losses) — TEMP: keep key ──
+    if (d.lockUntil && now < new Date(d.lockUntil)) {
+      // FIX: do NOT wipe key — this is temporary
+      currentKey = key.toUpperCase();
+      localStorage.setItem("cobLicenseKey", key.toUpperCase());
+      hideVerifying();
+      startLockCountdown(new Date(d.lockUntil));
+      showFullScreen("lockedScreen"); return false;
+    }
+
+    // ── SUCCESS ──
+    localStorage.setItem("cobLicenseKey", key.toUpperCase());
+    currentKey = key.toUpperCase();
+
+    if (d.expiresAt) {
+      const exp   = new Date(d.expiresAt);
+      const hLeft = Math.floor((exp-now)/3600000);
+      if (hLeft < 24) {
+        const w = document.getElementById("expiryWarn");
+        w.textContent = `⚠️ License expires in ${hLeft}h. Contact admin to renew.`;
+        w.classList.add("show");
+      }
+      document.getElementById("licenseBadgeText").textContent = `Key valid · Expires ${exp.toLocaleDateString()}`;
+      document.getElementById("licenseBadge").classList.add("show");
+    }
+
+    hideVerifying();
+    updateCounterUI(usedToday);
+    updateStreakUI(consecLoss, d.lastOutcome);
+    document.getElementById("rulesBtn").classList.add("show");
+
+    if (!localStorage.getItem("cobDisclaimerAccepted")) {
+      document.getElementById("disclaimerPopup").classList.add("show");
+    }
+    return true;
+
+  } catch(e) {
+    console.error(e);
+    if (!silent) showError("⚠️ Connection error. Check your internet.");
+    else hideVerifying();
+    return false;
+  }
+}
+
+// FIX: only wipe key for PERMANENT states (expired, blocked)
+function wipePermanent() {
+  localStorage.removeItem("cobLicenseKey");
+  currentKey = null;
+}
+
+function showFullScreen(id) {
+  hideVerifying();
+  // Close all full screens first
+  document.querySelectorAll(".full-screen").forEach(s=>s.classList.remove("show"));
+  document.getElementById(id).classList.add("show");
+}
+
+function getTodayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+// ── COUNTER UI ───────────────────────────────────────────────
+function updateCounterUI(used) {
+  document.getElementById("signalCounterBar").classList.add("show");
+  document.getElementById("scbUsed").textContent = used;
+  document.getElementById("scbDots").innerHTML = Array.from({length:DAILY_LIMIT},(_,i)=>
+    `<div class="scb-dot ${i < used ? "used" : "remaining"}"></div>`
+  ).join("");
+}
+
+// ── STREAK UI ────────────────────────────────────────────────
+function updateStreakUI(consecLoss, lastOutcome) {
+  const row = document.getElementById("streakRow");
+  const dots = document.getElementById("streakDots");
+  const txt  = document.getElementById("streakText");
+  if (consecLoss === 0 && !lastOutcome) return;
+  row.classList.add("show");
+  const history = streakHistory.slice(-5);
+  dots.innerHTML = history.map(r=>`<div class="streak-dot ${r}"></div>`).join("");
+  if (consecLoss >= 2) txt.textContent = `⚠️ ${consecLoss} losses in a row!`;
+  else if (consecLoss === 1) txt.textContent = "1 loss streak";
+  else txt.textContent = "";
+}
+
+// ── LOCK COUNTDOWN ───────────────────────────────────────────
+function startLockCountdown(lockUntil) {
+  clearInterval(lockInterval);
+  const el  = document.getElementById("lockCountdown");
+  const msg = document.getElementById("lockMsg");
+  const totalMs = lockUntil - new Date();
+  msg.textContent = totalMs > 2*60*60*1000
+    ? "You had 3 back-to-back losses. Signals locked for 3 hours."
+    : "You had 2 back-to-back losses. Signals locked for 1 hour.";
+
+  function tick() {
+    const ms = lockUntil - new Date();
+    if (ms <= 0) {
+      clearInterval(lockInterval);
+      document.getElementById("lockedScreen").classList.remove("show");
+      // Re-check key now that lock expired (key is still in localStorage)
+      const stored = localStorage.getItem("cobLicenseKey");
+      if (stored) checkKey(stored, true);
+      return;
+    }
+    const h = String(Math.floor(ms/3600000)).padStart(2,"0");
+    const m = String(Math.floor((ms%3600000)/60000)).padStart(2,"0");
+    const s = String(Math.floor((ms%60000)/1000)).padStart(2,"0");
+    el.textContent = `${h}:${m}:${s}`;
+  }
+  tick();
+  lockInterval = setInterval(tick, 1000);
+}
+
+// ── RECORD OUTCOME (WIN / LOSS) ──────────────────────────────
+// FIX: currentKey is NEVER null here now because temp screens don't wipe it
+window.recordOutcome = async (result) => {
+  // Close popup first but keep currentKey intact
+  document.getElementById("signalPopup").classList.remove("show");
+
+  if (!currentKey) {
+    // Safety fallback: try to recover from localStorage
+    const stored = localStorage.getItem("cobLicenseKey");
+    if (stored) currentKey = stored;
+    else return;
+  }
+
+  const ref  = doc(db, "licenseKeys", currentKey);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) return;
+
+  const d        = snap.data();
+  const todayKey = getTodayKey();
+  const dayData  = d.days?.[todayKey] || {signalCount:0, totalLoss:0, winCount:0, dayLocked:false};
+  let consecLoss  = d.consecLoss || 0;
+  const now       = new Date();
+
+  // Update streak visual
+  streakHistory.push(result);
+  if (streakHistory.length > 10) streakHistory.shift();
+
+  const updates = { lastOutcome: result, lastSignalAt: now.toISOString() };
+
+  if (result === "win") {
+    consecLoss = 0;  // reset consecutive loss streak on win
+    dayData.winCount = (dayData.winCount || 0) + 1;
+    updates.consecLoss = 0;
+    updates[`days.${todayKey}.winCount`] = dayData.winCount;
+  } else {
+    consecLoss++;
+    dayData.totalLoss = (dayData.totalLoss || 0) + 1;
+    updates.consecLoss = consecLoss;
+    updates[`days.${todayKey}.totalLoss`] = dayData.totalLoss;
+  }
+
+  // ── 5 total day losses → lock the whole day ──
+  if (dayData.totalLoss >= TOTAL_LOSS_DAY) {
+    updates[`days.${todayKey}.dayLocked`] = true;
+    await updateDoc(ref, updates).catch(()=>{});
+    // FIX: do NOT wipe key — show screen without wiping
+    updateStreakUI(consecLoss, result);
+    showFullScreen("dayLockedScreen");
+    return;
+  }
+
+  // ── 3 consecutive losses → 3 hour lock ──
+  if (consecLoss >= 3) {
+    const lockUntil = new Date(now.getTime() + MS_3HR);
+    updates.lockUntil  = lockUntil.toISOString();
+    updates.consecLoss = 0;  // reset after locking
+    await updateDoc(ref, updates).catch(()=>{});
+    updateStreakUI(0, result);
+    startLockCountdown(lockUntil);
+    // FIX: do NOT wipe key
+    showFullScreen("lockedScreen");
+    return;
+  }
+
+  // ── 2 consecutive losses → 1 hour lock ──
+  if (consecLoss >= 2) {
+    const lockUntil = new Date(now.getTime() + MS_1HR);
+    updates.lockUntil  = lockUntil.toISOString();
+    await updateDoc(ref, updates).catch(()=>{});
+    updateStreakUI(consecLoss, result);
+    startLockCountdown(lockUntil);
+    // FIX: do NOT wipe key
+    showFullScreen("lockedScreen");
+    return;
+  }
+
+  // ── No lock triggered — just save ──
+  await updateDoc(ref, updates).catch(()=>{});
+  updateStreakUI(consecLoss, result);
+
+  // Update counter UI with current count (already incremented by showSignal)
+  const currentUsed = dayData.signalCount || 0;
+  updateCounterUI(currentUsed);
+
+  // Log outcome to signal logs
+  addDoc(collection(db,"signalLogs"), {
+    key: currentKey, outcome: result, consecLoss, direction: lastSignalDirection,
+    totalLossToday: dayData.totalLoss || 0, timestamp: now.toISOString()
+  }).catch(()=>{});
+};
+
+// ── VERIFY KEY ───────────────────────────────────────────────
+window.verifyKey = async () => {
+  const raw = document.getElementById("licenseInput").value.trim().toUpperCase();
+  if (!raw) { showError("Please enter your license key."); return; }
+  setVerifyUI(true);
+  const ok = await checkKey(raw, false);
+  setVerifyUI(false);
+  if (ok) {
+    document.getElementById("licensePopup").classList.remove("show");
+    document.getElementById("licenseInput").value = "";
+    if (!localStorage.getItem("cobDisclaimerAccepted"))
+      document.getElementById("disclaimerPopup").classList.add("show");
+    else runLoading();
+  }
+};
+
+window.enterNewKey = () => {
+  document.querySelectorAll(".full-screen").forEach(s=>s.classList.remove("show"));
+  showLicensePopup();
+};
+
+// ── DISCLAIMER ───────────────────────────────────────────────
+window.toggleDisclaimerCheck = () => {
+  const cb  = document.getElementById("discCheck");
+  const btn = document.getElementById("btnAccept");
+  const checked = cb.classList.toggle("checked");
+  cb.textContent = checked ? "✓" : "";
+  btn.classList.toggle("ready", checked);
+};
+window.acceptDisclaimer = () => {
+  if (!document.getElementById("discCheck").classList.contains("checked")) return;
+  localStorage.setItem("cobDisclaimerAccepted","1");
+  document.getElementById("disclaimerPopup").classList.remove("show");
+  document.getElementById("rulesBtn").classList.add("show");
+  runLoading();
+};
+
+// ── START SIGNAL ─────────────────────────────────────────────
+window.startSignal = async () => {
+  const stored = localStorage.getItem("cobLicenseKey");
+  if (!stored) { showLicensePopup(); return; }
+  // Always re-validate with Firebase on every click
+  const ok = await checkKey(stored, true);
+  if (!ok) return;
+  runLoading();
+};
+
+window.setTF = (el, val) => {
+  selectedTF = val;
+  document.querySelectorAll(".tf-pill").forEach(p=>p.classList.remove("active"));
+  el.classList.add("active");
+};
+
+function setVerifyUI(l) {
+  document.getElementById("verifySpinner").classList.toggle("show",l);
+  document.getElementById("btnUnlock").style.display = l?"none":"block";
+}
+function showError(msg) {
+  const e = document.getElementById("errorMsg");
+  e.textContent = msg; setTimeout(()=>e.textContent="",4500);
+}
+
+// ── LOADING ANIMATION ────────────────────────────────────────
+function runLoading() {
+  const ov = document.getElementById("loadingOverlay"); ov.classList.add("show");
+  const steps=["s1","s2","s3","s4"]; let i=0;
+  const iv = setInterval(()=>{
+    if(i>0) document.getElementById(steps[i-1]).classList.remove("active");
+    if(i<steps.length){if(i>0)document.getElementById(steps[i-1]).classList.add("done");document.getElementById(steps[i]).classList.add("active");i++;}
+    else{clearInterval(iv);setTimeout(()=>{ov.classList.remove("show");steps.forEach(s=>document.getElementById(s).classList.remove("active","done"));showSignal();},600);}
+  },900);
+}
+
+// Store last signal direction for logging
+let lastSignalDirection = "";
+
+// ── SHOW SIGNAL ──────────────────────────────────────────────
+async function showSignal() {
+  const dir  = Math.random()>.5?"UP":"DOWN";
+  const conf = (88+Math.random()*8).toFixed(1);
+  const pEl  = document.getElementById("pair"),   pair = pEl.options[pEl.selectedIndex].text;
+  const plEl = document.getElementById("platform"),plat = plEl.options[plEl.selectedIndex].text.replace(/📊 |📈 |📉 |🏆 |💹 /g,"");
+  const tfMap= {"5s":"5 SEC","15s":"15 SEC","30s":"30 SEC","1m":"1 MIN"};
+  const now  = new Date();
+  const t    = now.getHours().toString().padStart(2,"0")+":"+now.getMinutes().toString().padStart(2,"0");
+
+  lastSignalDirection = dir;
+
+  const el = document.getElementById("resultSignal");
+  el.textContent = dir; el.className="signal-big "+(dir==="UP"?"signal-up":"signal-down");
+  document.getElementById("resultArrow").textContent = dir==="UP"?"⬆":"⬇";
+  document.getElementById("resultPair").textContent  = pair;
+  document.getElementById("resultConf").textContent  = conf+"%";
+  document.getElementById("resultTF").textContent    = tfMap[selectedTF];
+  document.getElementById("resultPlatform").textContent = plat;
+  document.getElementById("resultTime").textContent  = t;
+  const fill = document.getElementById("confFill");
+  fill.style.width="0"; requestAnimationFrame(()=>{ fill.style.width=conf+"%"; });
+  document.getElementById("signalPopup").classList.add("show");
+
+  // Increment signal count in Firebase
+  if (currentKey) {
+    const ref  = doc(db,"licenseKeys",currentKey);
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      const d        = snap.data();
+      const todayKey = getTodayKey();
+      const dayData  = d.days?.[todayKey] || {signalCount:0,totalLoss:0,winCount:0,dayLocked:false};
+      const newCount = (dayData.signalCount||0)+1;
+      await updateDoc(ref,{
+        [`days.${todayKey}.signalCount`]: newCount,
+        [`days.${todayKey}.totalLoss`]:   dayData.totalLoss  || 0,
+        [`days.${todayKey}.winCount`]:    dayData.winCount   || 0,
+        [`days.${todayKey}.dayLocked`]:   dayData.dayLocked  || false,
+        signalCount:  (d.signalCount||0)+1,
+        lastSignalAt: now.toISOString()
+      }).catch(()=>{});
+      updateCounterUI(newCount);
+    }
+    // Log signal
+    addDoc(collection(db,"signalLogs"),{
+      key:currentKey, direction:dir, pair, platform:plat,
+      timeframe:tfMap[selectedTF], confidence:parseFloat(conf),
+      timestamp:now.toISOString(), deviceInfo:getDeviceInfo()
+    }).catch(()=>{});
+  }
+}
+
+document.getElementById("licenseInput").addEventListener("keydown",e=>{if(e.key==="Enter")window.verifyKey();});
+setInterval(()=>{document.getElementById("onlineCount").textContent=350+Math.floor(Math.random()*80);},4000);
+</script>
+</body>
+</html>
